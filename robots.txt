@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://take-home-pay-calculator-sa.vercel.app/sitemap.xml

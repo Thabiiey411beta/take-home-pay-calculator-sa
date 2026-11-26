@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Take-Home Pay Calculator South Africa 2026/27 | PAYE + UIF</title>
+<meta name="description" content="Free South African take-home pay calculator. Enter your gross salary and see your PAYE, UIF, retirement and medical aid credits, and exactly what lands in your bank — 2026/27 SARS tables. No sign-up.">
+<link rel="canonical" href="https://take-home-pay-calculator-sa.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Take-Home Pay Calculator South Africa 2026/27">
+<meta property="og:description" content="Gross salary in, take-home pay out — PAYE, UIF, retirement and medical credits worked out line by line. Free, no sign-up.">
+<meta property="og:url" content="https://take-home-pay-calculator-sa.vercel.app/">
+<meta property="og:site_name" content="Take-Home Pay Calculator SA">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Take-Home Pay Calculator South Africa 2026/27">
+<meta name="twitter:description" content="Gross salary in, take-home pay out — PAYE, UIF, retirement and medical credits worked out line by line. Free, no sign-up.">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Take-Home Pay Calculator South Africa",
+  "url": "https://take-home-pay-calculator-sa.vercel.app/",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "ZAR" },
+  "description": "Free South African salary calculator: gross to net pay with 2026/27 SARS PAYE tables, UIF, retirement deductions and medical scheme tax credits. Includes net-to-gross reverse mode, two-offer comparison, pay-period conversion, cost-to-company and bonus tax."
+}
+</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html">Take-Home Pay <span>Calculator SA</span></a>
+    <nav class="main" aria-label="Main">
+      <a href="index.html" class="active">Calculator</a>
+      <a href="guides/index.html">Guides</a>
+      <a href="faq.html">FAQ</a>
+      <a href="about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Take-Home Pay Calculator South Africa</h1>
+    <p class="lede">Type in your gross salary. See your PAYE, UIF, retirement deduction and medical aid credits — and exactly what lands in your bank each month. Free, no sign-up, no email wall.</p>
+    <p class="rates-line">Rates checked <strong>26 November 2026</strong> against the SARS 2026/27 tables (tax year 1 March 2026 – 28 February 2027). Source: <a href="https://www.sars.gov.za/tax-rates/income-tax/rates-of-tax-for-individuals/">SARS — Rates of Tax for Individuals</a>.</p>
+  </section>
+
+  <!-- ============ CALCULATOR ============ -->
+  <section class="card" id="calculator" aria-label="Salary calculator">
+    <h2>Your salary</h2>
+    <p class="sub">Results update as you type.</p>
+
+    <div class="mode-toggle" role="group" aria-label="Calculator mode">
+      <button type="button" id="modeGross" aria-pressed="true">Gross &rarr; take-home</button>
+      <button type="button" id="modeNet" aria-pressed="false">I want to take home&hellip;</button>
+    </div>
+
+    <div class="amount-row">
+      <div class="amount">
+        <label for="amount" id="amountLabel">Gross salary</label>
+        <input type="number" id="amount" inputmode="decimal" min="0" step="1" value="25000" aria-describedby="amountHint">
+      </div>
+      <div class="period">
+        <label for="period">Per</label>
+        <select id="period">
+          <option value="monthly" selected>Month</option>
+          <option value="annual">Year</option>
+          <option value="weekly">Week</option>
+          <option value="fortnightly">Fortnight</option>
+          <option value="daily">Day</option>
+          <option value="hourly">Hour</option>
+        </select>
+      </div>
+    </div>
+    <p class="sub" id="amountHint">Hourly assumes a 40-hour week, 52 weeks a year. Daily assumes 5 days a week, 52 weeks a year.</p>
+
+    <label for="taxYear">Tax year</label>
+    <select id="taxYear">
+      <option value="2026/27" selected>2026/27 — current (1 Mar 2026 – 28 Feb 2027)</option>
+      <option value="2025/26">2025/26 — for checking old payslips</option>
+    </select>
+
+    <label for="retirement">Retirement fund contribution <span class="hint">— pension, provident or RA, as % of gross (0–27.5%)</span></label>
+    <input type="number" id="retirement" inputmode="decimal" min="0" max="27.5" step="0.5" value="0">
+
+    <label for="medical">People on your medical aid <span class="hint">— including yourself (0 if none)</span></label>
+    <select id="medical">
+      <option value="0" selected>0 — no medical aid</option>
+      <option value="1">1 — just me</option>
+      <option value="2">2 — me + 1 dependant</option>
+      <option value="3">3</option>
+      <option value="4">4</option>
+      <option value="5">5</option>
+      <option value="6">6+</option>
+    </select>
+
+    <div class="check-row">
+      <input type="checkbox" id="govEmployee">
+      <span><label for="govEmployee" style="display:inline;margin:0">I work for national or provincial government</label> — government employees do not pay UIF. <a href="guides/dpsa-salary-levels.html">See DPSA salary levels</a>.</span>
+    </div>
+
+    <div class="result" id="result" aria-live="polite">
+      <div class="label" id="resultLabel">Your take-home pay</div>
+      <div class="big" id="takeHomeBig">—</div>
+      <div class="per" id="takeHomePer">per month</div>
+      <div class="annual" id="takeHomeAnnual"></div>
+      <div class="chips" id="chips"></div>
+      <table class="breakdown" id="breakdownTable"></table>
+      <details class="working">
+        <summary>Show your working — line by line (annual)</summary>
+        <table class="breakdown" id="workingTable"></table>
+      </details>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn" type="button" id="copyResult">Copy result</button>
+      <button class="btn secondary" type="button" id="shareWhatsApp">Share on WhatsApp</button>
+      <button class="btn secondary" type="button" id="copyLink">Copy link to this calculation</button>
+      <button class="btn secondary" type="button" id="printBtn">Print payslip breakdown</button>
+    </div>
+    <p class="disclaimer"><strong>Estimate, not tax advice.</strong> This calculator uses the SARS statutory rates for a taxpayer under 65 with salary as their only income. Your employer's payroll uses SARS's monthly tax tables, which can differ by a few rand — see <a href="guides/why-is-my-payslip-different.html">why is my payslip different?</a> If your situation is complex (multiple incomes, rental income, a disability, over 65), talk to a registered tax practitioner.</p>
+  </section>
+
+  <div class="ad-slot" data-ad-slot="main-below-calculator"></div>
+
+  <!-- ============ COMPARE TWO OFFERS ============ -->
+  <section class="card" id="compare">
+    <h2>Compare two job offers</h2>
+    <p class="sub">Same job, different package? Put both offers in and see which one actually pays more after tax.</p>
+    <div class="compare-grid">
+      <div class="offer">
+        <h3>Offer A</h3>
+        <label for="offerA-gross">Gross salary / month</label>
+        <input type="number" id="offerA-gross" inputmode="decimal" min="0" step="1" value="25000">
+        <label for="offerA-ret">Retirement %</label>
+        <input type="number" id="offerA-ret" inputmode="decimal" min="0" max="27.5" step="0.5" value="0">
+        <label for="offerA-med">Medical aid members</label>
+        <select id="offerA-med">
+          <option value="0" selected>0</option><option value="1">1</option><option value="2">2</option>
+          <option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6+</option>
+        </select>
+        <p>Take-home: <span class="takehome" id="offerA-net">—</span> / month</p>
+      </div>
+      <div class="offer">
+        <h3>Offer B</h3>
+        <label for="offerB-gross">Gross salary / month</label>
+        <input type="number" id="offerB-gross" inputmode="decimal" min="0" step="1" value="28000">
+        <label for="offerB-ret">Retirement %</label>
+        <input type="number" id="offerB-ret" inputmode="decimal" min="0" max="27.5" step="0.5" value="0">
+        <label for="offerB-med">Medical aid members</label>
+        <select id="offerB-med">
+          <option value="0" selected>0</option><option value="1">1</option><option value="2">2</option>
+          <option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6+</option>
+        </select>
+        <p>Take-home: <span class="takehome" id="offerB-net">—</span> / month</p>
+      </div>
+    </div>
+    <p class="compare-verdict" id="compareVerdict">—</p>
+  </section>
+
+  <!-- ============ PAY PERIODS ============ -->
+  <section class="card" id="periods">
+    <h2>Hourly, daily, weekly, monthly, annual</h2>
+    <p class="sub">Your salary in every pay period, before and after tax — based on the salary above.</p>
+    <div class="table-scroll">
+      <table class="data" id="periodTable">
+        <thead><tr><th>Period</th><th class="num">Gross</th><th class="num">Take-home</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="sub">Hourly = 40 hours/week, 52 weeks. Daily = 5 days/week, 52 weeks. Weekly = 52 weeks. Fortnightly = 26 fortnights.</p>
+  </section>
+
+  <!-- ============ COST TO COMPANY ============ -->
+  <section class="card" id="ctc">
+    <h2>What does it cost your employer?</h2>
+    <p class="sub">Cost-to-company is your gross salary <em>plus</em> what your employer pays on top of it. These employer amounts are never deducted from your pay.</p>
+    <table class="breakdown" id="ctcTable"></table>
+    <p class="sub">SDL (Skills Development Levy, 1%) applies only if your employer's total annual payroll exceeds R500,000.</p>
+  </section>
+
+  <!-- ============ BONUS ============ -->
+  <section class="card" id="bonus">
+    <h2>Bonus / 13th cheque tax</h2>
+    <p class="sub">SARS taxes a bonus by working out the tax on your salary <em>plus</em> the bonus, then subtracting the tax on your salary alone. That difference is the tax on the bonus — which is why a bonus feels heavily taxed.</p>
+    <label for="bonusAmount">Bonus amount (once-off, before tax)</label>
+    <input type="number" id="bonusAmount" inputmode="decimal" min="0" step="1" value="25000">
+    <table class="breakdown" id="bonusTable"></table>
+    <p class="sub"><a href="guides/bonus-tax.html">How bonus tax works, with a worked example &rarr;</a></p>
+  </section>
+
+  <div class="ad-slot" data-ad-slot="main-below-bonus"></div>
+
+  <!-- ============ COMMON SALARIES ============ -->
+  <section class="card" id="common">
+    <h2>How much tax do I pay on&hellip;?</h2>
+    <p class="sub">Common monthly salaries, 2026/27, under 65, no pension, no medical aid. Tap a row to load it into the calculator.</p>
+    <div class="table-scroll">
+      <table class="data" id="commonTable">
+        <thead><tr><th>Gross / month</th><th class="num">PAYE</th><th class="num">UIF</th><th class="num">Take-home</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ DPSA ============ -->
+  <section class="card" id="dpsa">
+    <h2>Government salary levels (DPSA) — take-home pay</h2>
+    <p class="sub">First notch of each public-service salary level, from 1 April 2026 (DPSA Circular 15 of 2026, 4% adjustment). Government employees do not pay UIF. Tap a row to load it into the calculator.</p>
+    <div class="table-scroll">
+      <table class="data" id="dpsaTable">
+        <thead><tr><th>Level</th><th>Typical role</th><th class="num">Gross / year</th><th class="num">Take-home / month</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="sub">Levels 1–10 are basic salaries. Levels 11–12 are all-inclusive Middle Management Service packages (total cost to employer), so the take-home shown is indicative only — the package is split between basic salary, pension and benefits. Levels 13–16 (Senior Management Service) are set separately and are not listed here. <a href="guides/dpsa-salary-levels.html">Read the full DPSA guide &rarr;</a></p>
+  </section>
+
+  <!-- ============ GUIDES ============ -->
+  <section class="card" id="guides">
+    <h2>Understand your payslip</h2>
+    <p class="sub">Short guides with worked examples — written for South Africans, not accountants.</p>
+    <ul class="guide-list">
+      <li><a href="guides/how-paye-is-calculated.html">How PAYE is calculated</a><p>Annualise, deduct, apply the brackets, subtract the rebate, divide by 12.</p></li>
+      <li><a href="guides/marginal-vs-effective-tax-rate.html">Marginal vs effective tax rate</a><p>Why your "tax rate" is two different numbers — and which one matters.</p></li>
+      <li><a href="guides/why-a-raise-never-reduces-take-home.html">Why a raise never reduces your take-home pay</a><p>Tax brackets only tax the part above the line. The myth, debunked with numbers.</p></li>
+      <li><a href="guides/uif-ceiling-explained.html">The UIF ceiling, explained</a><p>Why UIF stops at R177.12 a month — and who doesn't pay it at all.</p></li>
+      <li><a href="guides/medical-aid-tax-credits.html">Medical aid tax credits</a><p>R376 a month back from SARS for you, R376 for your first dependant, R254 for the rest.</p></li>
+      <li><a href="guides/retirement-fund-tax-deduction.html">Retirement fund tax deduction</a><p>27.5% of your salary, capped at R430,000 a year — how it lowers your PAYE.</p></li>
+      <li><a href="guides/bonus-tax.html">How bonus tax works</a><p>The SARS method, with a worked example.</p></li>
+      <li><a href="guides/why-is-my-payslip-different.html">Why is my payslip different from this calculator?</a><p>SARS tables vs statutory rates, and the other usual suspects.</p></li>
+      <li><a href="guides/dpsa-salary-levels.html">DPSA salary levels, explained</a><p>What Levels 1–16 mean and what they pay.</p></li>
+    </ul>
+    <p><a href="faq.html">Frequently asked questions &rarr;</a></p>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <nav aria-label="Footer">
+      <a href="index.html">Calculator</a>
+      <a href="guides/index.html">Guides</a>
+      <a href="faq.html">FAQ</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+    <p>Take-Home Pay Calculator SA — free South African salary calculator. All results are estimates, not tax advice. Rates checked 26 November 2026 against <a href="https://www.sars.gov.za/tax-rates/income-tax/rates-of-tax-for-individuals/">SARS</a>. Tax tables change every Budget (February/March) — this site is updated when SARS publishes new rates.</p>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script src="js/tax.js"></script>
+<script src="js/app.js"></script>
+<script src="js/ads.js"></script>
+</body>
+</html>
